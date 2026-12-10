@@ -1,57 +1,73 @@
 /* ============================================================
    CATALOG: surgeons, body areas, surgeries and studies.
    Shared by the patient guide (/) and the QR Code Generator (/QR).
-   Link/QR params: ?s=<surgeon>&a=<area>&p=<surgery>&st=<study>&d=YYYY-MM-DD
+   Everything comes from data/catalog.js, which tools/build_data.py
+   generates from the Surgery Guide Protocol Database (Google Sheet).
+   Load data/catalog.js before this file.
+   Link/QR params: ?s=<surgeon_id>&a=<body_region>&p=<procedure_id>[,<procedure_id>...]&st=<study>&d=YYYY-MM-DD
+   p can list several surgeries done together (comma-separated, same body area).
    ============================================================ */
 
-const SURGEONS = {
-  lomas: {
-    name: 'Dr. Lomas',
-    website: 'https://lomasortho.com',
-    packet: 'packets/lomas-elbow.pdf', packetPages: 6,  // page images live in packets/lomas-elbow/
-    opDays: 'Tue and Fri',
-    contacts: [
-      { name: 'Surgical scheduling', who: 'Anetam Kaur', role: 'Insurance, forms, and urgent questions', phone: '646-460-8723' },
-      { name: 'Office', who: 'Lorenzo Hayes', role: 'NYU Langone Orthopedic Center', phone: '646-501-7223' },
-    ],
-    sites: [
-      { name: 'NYU Langone Orthopedic Hospital', addr: '301 E 17th St' },
-      { name: 'Essex Crossing Surgical Center', addr: '171 Delancey St' },
-      { name: '38th Street Surgical Center', addr: '339 E 38th St' },
-    ],
-  },
-};
+const GD = window.GUIDE_DATA || { surgeons: {}, regions: [], procedures: {}, routes: {}, covers: {}, categories: [], conditionFields: {} };
 
-const AREAS = {
-  elbow: { label: 'Elbow' },
-};
+// "Guillem Lomas, MD" -> "Dr. Lomas"; "A, MD & B, MD" -> "Drs. A and B" (last names).
+function shortSurgeonName(full) {
+  const last = p => p.split(',')[0].trim().split(/\s+/).pop();
+  const parts = full.split('&').map(last).filter(Boolean);
+  return parts.length > 1 ? 'Drs. ' + parts.join(' and ') : 'Dr. ' + parts[0];
+}
 
-// kind: 'scope' (arthroscopy) or 'open'; unknown surgery shows both versions.
-const PROCEDURES = {
-  scope: { label: 'Elbow arthroscopy', area: 'elbow', kind: 'scope' },
-  dbr:   { label: 'Distal biceps repair', area: 'elbow', kind: 'open' },
-  ucl:   { label: 'UCL repair', area: 'elbow', kind: 'open' },
-  unt:   { label: 'Ulnar nerve transposition', area: 'elbow', kind: 'open' },
-  epi:   { label: 'Epicondylectomy', area: 'elbow', kind: 'open' },
-  open:  { label: 'Other open elbow surgery', area: 'elbow', kind: 'open' },
-};
+const SURGEONS = Object.fromEntries(Object.entries(GD.surgeons).map(([id, s]) => [id, {
+  name: shortSurgeonName(s.display_name), fullName: s.display_name, phone: s.phone || '',
+}]));
+
+const AREAS = Object.fromEntries(GD.regions.map(r => [r, { label: r[0].toUpperCase() + r.slice(1) }]));
+
+// label = full name from the sheet; short = without the bracketed list, for headers.
+const PROCEDURES = Object.fromEntries(Object.entries(GD.procedures).map(([id, p]) => [id, {
+  label: p.label, short: p.label.replace(/\s*\(.*\)\s*$/, ''), area: p.region, type: p.type || null,
+}]));
 
 // Research studies, listed by body area (not by surgery). None yet.
-// Example: xyz: { label: 'XYZ Study', areas: ['elbow'] },
+// Example: xyz: { label: 'XYZ Study', areas: ['knee'] },
 const STUDIES = {
 };
 
+// What a surgeon has protocols for: whole body regions and/or single procedures.
+function surgeonCovers(s, procId) {
+  const cv = GD.covers[s];
+  if (!s || !cv) return true;
+  const p = PROCEDURES[procId];
+  return cv.procedures.includes(procId) || (!!p && cv.regions.includes(p.area));
+}
+const areasFor = s => Object.entries(AREAS).filter(([a]) => !s || Object.keys(PROCEDURES).some(p => PROCEDURES[p].area === a && surgeonCovers(s, p)));
+
 const LINK_KEYS = ['s', 'a', 'p', 'st', 'd'];
-const procsFor = area => Object.entries(PROCEDURES).filter(([, v]) => !area || v.area === area);
+const procsFor = (area, s) => Object.entries(PROCEDURES).filter(([k, v]) => (!area || v.area === area) && surgeonCovers(s, k));
 const studiesFor = area => Object.entries(STUDIES).filter(([, v]) => !area || v.areas.includes(area));
 
-// Keeps a details object consistent: unknown values dropped, area follows the surgery.
+// QR codes printed before the sheet existed used these ids.
+const LEGACY = {
+  s: {},
+  p: { scope: 'elbow_arthroscopy', dbr: 'distal_biceps_repair', ucl: 'ucl_repair', unt: 'ulnar_nerve_transposition', epi: 'epicondylectomy' },
+};
+
+// The selected surgeries as a list ("a,b" -> ['a', 'b']).
+const procList = p => (p || '').split(',').map(x => x.trim()).filter(Boolean);
+const procLabel = (p, key = 'short') => procList(p).map(k => PROCEDURES[k] ? PROCEDURES[k][key] : k).join(' + ');
+
+// Keeps a details object consistent: unknown values dropped, all surgeries in one body area, area follows the surgeries.
 function cleanDetails(x) {
   const o = { s: '', a: '', p: '', st: '', d: '', ...x };
+  if (LEGACY.s[o.s]) o.s = LEGACY.s[o.s];
   if (!SURGEONS[o.s]) o.s = '';
   if (!AREAS[o.a]) o.a = '';
-  if (!PROCEDURES[o.p] || (o.a && PROCEDURES[o.p].area !== o.a)) o.p = '';
-  if (o.p) o.a = PROCEDURES[o.p].area;
+  let ps = [...new Set(procList(o.p).map(k => LEGACY.p[k] || k))].filter(k => PROCEDURES[k]);
+  // The surgeries decide the body area (a stale saved area never drops them).
+  const area = ps.length ? PROCEDURES[ps[0]].area : o.a;
+  ps = ps.filter(k => PROCEDURES[k].area === area);
+  o.p = ps.join(',');
+  if (ps.length) o.a = area;
   if (!STUDIES[o.st] || (o.a && !STUDIES[o.st].areas.includes(o.a))) o.st = '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(o.d || '')) o.d = '';
   return o;

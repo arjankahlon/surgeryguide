@@ -73,7 +73,7 @@
   <div class="group">
     <div class="form-row"><label for="fSurgeon">Surgeon</label><select id="fSurgeon"></select></div>
     <div class="form-row"><label for="fArea">Body area</label><select id="fArea"></select></div>
-    <div class="form-row"><label for="fProc">Surgery</label><select id="fProc"></select></div>
+    <div class="form-row" id="procRow"><label for="fProc">Surgery</label><button type="button" class="pp-btn" id="fProc"></button></div>
     <div class="form-row"><label for="fStudy">Studies</label><select id="fStudy"></select></div>
     <div class="form-row"><label for="fDate">Surgery date</label><input type="date" id="fDate"></div>
   </div>
@@ -92,20 +92,25 @@
 
 </main>
 
+<script src="/data/catalog.js"></script>
 <script src="/catalog.js"></script>
+<script src="/procpicker.js"></script>
 <script src="/QR/qrcode.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const fS = $('fSurgeon'), fA = $('fArea'), fP = $('fProc'), fSt = $('fStudy'), fD = $('fDate');
+const fS = $('fSurgeon'), fA = $('fArea'), fSt = $('fStudy'), fD = $('fDate');
 const opts = (list, none = 'Not set') => `<option value="">${none}</option>` + list.map(([k, v]) => `<option value="${k}">${v.label || v.name}</option>`).join('');
 fS.innerHTML = opts(Object.entries(SURGEONS));
-fA.innerHTML = opts(Object.entries(AREAS));
 
 // Surgery and study lists follow the body area.
 function fillAreaLists() {
-  const p = fP.value, st = fSt.value;
-  fP.innerHTML = opts(procsFor(fA.value));
-  fP.value = procsFor(fA.value).some(([k]) => k === p) ? p : '';
+  const a = fA.value, p = fP.value, st = fSt.value;
+  const areas = areasFor(fS.value);
+  fA.innerHTML = opts(areas);
+  fA.value = areas.some(([k]) => k === a) ? a : '';
+  const procs = procsFor(fA.value, fS.value);
+  fP.setOptions(procs);
+  fP.value = procList(p).filter(k => procs.some(([x]) => x === k)).join(',');
   const studies = studiesFor(fA.value);
   fSt.innerHTML = opts(studies, studies.length ? 'None' : 'None available');
   fSt.value = studies.some(([k]) => k === st) ? st : '';
@@ -128,7 +133,7 @@ function update() {
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $('url').textContent = url;
   const date = fD.value ? new Date(fD.value + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '';
-  const parts = [fS.value && SURGEONS[fS.value].name, fP.value ? PROCEDURES[fP.value].label : fA.value && AREAS[fA.value].label + ' surgery', fSt.value && STUDIES[fSt.value].label, date].filter(Boolean);
+  const parts = [fS.value && SURGEONS[fS.value].name, fP.value ? procLabel(fP.value) : fA.value && AREAS[fA.value].label + ' surgery', fSt.value && STUDIES[fSt.value].label, date].filter(Boolean);
   $('sum').textContent = parts.length ? parts.join(' · ') : 'No details yet. The patient will be asked to add them.';
   const c = $('copy'); c.innerHTML = CAN_SHARE ? SHARE_ICON + 'Share via AirDrop' : 'Copy link'; c.classList.remove('ok');
 }
@@ -139,8 +144,9 @@ const CAN_SHARE = !!navigator.share;
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.88 14.12A3 3 0 1 1 14.12 14.12"/><path d="M7.4 16.6A6.5 6.5 0 1 1 16.6 16.6"/><path d="M4.93 19.07A10 10 0 1 1 19.07 19.07"/></svg>';
 
 fA.addEventListener('input', () => { fillAreaLists(); update(); });
-fP.addEventListener('input', () => { if (fP.value && !fA.value) { fA.value = PROCEDURES[fP.value].area; fillAreaLists(); } update(); });
-[fS, fSt, fD].forEach(x => x.addEventListener('input', update));
+const fP = procPicker($('procRow'), { none: 'Not set', onChange: () => { const ps = procList(fP.value); if (ps.length && !fA.value) { fA.value = PROCEDURES[ps[0]].area; fillAreaLists(); } update(); } });
+fS.addEventListener('input', () => { fillAreaLists(); update(); });
+[fSt, fD].forEach(x => x.addEventListener('input', update));
 fD.addEventListener('change', update);
 
 $('copy').addEventListener('click', async e => {
@@ -153,10 +159,10 @@ $('copy').addEventListener('click', async e => {
   catch { prompt('Copy this link:', link()); }
 });
 $('reset').addEventListener('click', () => {
-  fS.value = ''; fA.value = ''; fD.value = ''; fillAreaLists(); update();
+  fS.value = ''; fA.value = ''; fP.value = ''; fD.value = ''; fillAreaLists(); update();
 });
 
-// Start with the only surgeon and area selected, since there's just one of each for now.
+// If there's only one surgeon or area, start with it selected.
 if (Object.keys(SURGEONS).length === 1) fS.value = Object.keys(SURGEONS)[0];
 if (Object.keys(AREAS).length === 1) fA.value = Object.keys(AREAS)[0];
 fillAreaLists();

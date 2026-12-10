@@ -193,7 +193,7 @@
   .calbtn svg { width: 18px; height: 18px; }
   .chip.dark { background: var(--accent); color: #fff; }
 
-  /* Link row (e.g. full packet) */
+  /* Link row */
   .linkrow { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--label); align-items: center; }
   .linkrow .chev { width: 9px; height: 9px; border-right: 2px solid var(--label-3); border-bottom: 2px solid var(--label-3); transform: rotate(-45deg); margin-right: 4px; flex: none; }
 
@@ -205,6 +205,20 @@
   .about { position: fixed; inset: 0; z-index: 49; background: var(--bg); display: flex; flex-direction: column; }
   .about[hidden] { display: none; }
   .about-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .page-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px; min-height: 52px; background: rgba(242,242,247,.92); border-bottom: .5px solid var(--sep); }
+  .page-back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent; color: var(--accent); font-size: 17px; cursor: pointer; padding: 8px; }
+  .page-back svg { width: 22px; height: 22px; }
+  .page-title { font-weight: 600; }
+
+  /* Instructions from the sheet */
+  ul.instrs { margin: 6px 0 0; padding-left: 20px; }
+  ul.instrs li { margin: 8px 0; }
+  .in-if { display: table; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-tint); border-radius: 6px; padding: 1px 7px; margin: 0 0 3px; }
+  .in-when { display: block; font-size: 13px; color: var(--label-2); margin-bottom: 1px; }
+  .in-if.warn { color: #a35d00; background: #fff3df; }
+  .acc-n { font-size: 13px; font-weight: 500; color: var(--label-2); margin-left: 4px; }
+  .callout.draft { background: #fff3df; margin-top: 8px; }
+  .callout.draft .row-title { color: #a35d00; }
   .about-body .wrap { padding-top: 12px; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
   .ab-ai { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.35; color: var(--label-2); background: var(--fill); border-radius: 10px; padding: 8px 10px; }
   .ab-ai svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
@@ -220,15 +234,6 @@
   .ab-src { font-size: 12px; color: var(--label-2); line-height: 1.4; margin: 14px 4px 0; }
   .ab-src a { color: var(--label-2); }
 
-  /* Full packet viewer (in-app page) */
-  .packet { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; }
-  .packet[hidden] { display: none; }
-  .packet-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px; min-height: 52px; background: rgba(242,242,247,.92); border-bottom: .5px solid var(--sep); }
-  .packet-back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent; color: var(--accent); font-size: 17px; cursor: pointer; padding: 8px; }
-  .packet-back svg { width: 22px; height: 22px; }
-  .packet-title { font-weight: 600; }
-  .packet-pages { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 10px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 10px; }
-  .packet-pages img { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; background: #fff; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .step-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: flex-start; }
   .step-actions details.more { margin-top: 0; }
   .step-actions details.more[open] { flex-basis: 100%; }
@@ -405,7 +410,7 @@
     <div class="group">
       <div class="form-row"><label for="fSurgeon">Surgeon</label><select id="fSurgeon"></select></div>
       <div class="form-row"><label for="fArea">Body area</label><select id="fArea"></select></div>
-      <div class="form-row"><label for="fProc">Surgery</label><select id="fProc"></select></div>
+      <div class="form-row" id="procRow"><label for="fProc">Surgery</label><button type="button" class="pp-btn" id="fProc"></button></div>
       <div class="form-row"><label for="fStudy">Studies</label><select id="fStudy"></select></div>
       <div class="form-row"><label for="fDate">Surgery date</label><input type="date" id="fDate"></div>
     </div>
@@ -418,21 +423,12 @@
 </dialog>
 
 <section class="about" id="aboutView" hidden aria-label="About your surgery">
-  <div class="packet-bar">
-    <button class="packet-back" id="aboutBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back</button>
-    <div class="packet-title">About Your Surgery</div>
+  <div class="page-bar">
+    <button class="page-back" id="aboutBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back</button>
+    <div class="page-title">About Your Surgery</div>
     <span></span>
   </div>
   <div class="about-body" id="aboutBody"></div>
-</section>
-
-<section class="packet" id="packetView" hidden aria-label="Full surgery packet">
-  <div class="packet-bar">
-    <button class="packet-back" id="packetBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back</button>
-    <div class="packet-title">Surgery Packet</div>
-    <span></span>
-  </div>
-  <div class="packet-pages" id="packetPages"></div>
 </section>
 
 
@@ -466,24 +462,29 @@
 
 <dialog id="action"><div class="sheet" id="actionBody"></div></dialog>
 
+<script src="data/catalog.js"></script>
 <script src="catalog.js"></script>
+<script src="resolve.js"></script>
+<script src="procpicker.js"></script>
 <script>
 /* ============================================================
    CONTENT
-   Everything patient-facing lives here so surgeons/procedures
-   can be added or swapped without touching the logic below.
-   Surgeons, areas, surgeries and studies are in catalog.js.
-   URL params: ?s=<surgeon>&a=<area>&p=<surgery>&st=<study>&d=YYYY-MM-DD
+   All instructions come from the Surgery Guide Protocol Database
+   (Google Sheet) via data/catalog.js and data/rows/<surgeon>.json,
+   built by tools/build_data.py. resolve.js picks the rows for this
+   patient; this file only lays them out.
+   URL params: ?s=<surgeon_id>&a=<region>&p=<procedure_id>&st=<study>&d=YYYY-MM-DD
    Testing only: &today=MM-DD-YYYY pretends today is that date.
    ============================================================ */
 
-const URGENT_CARE = { name: 'Samuels Orthopedic Immediate Care Center', addr: '301 E 17th St', hours: 'Open Sun to Thu 8 AM to 9 PM, Fri and Sat 8 AM to 10:30 PM', phone: '212-598-7600' };
-
-// Tappable address: Apple Maps on Apple devices, Google Maps elsewhere.
-function mapLink(addr) {
-  const q = encodeURIComponent(addr + ', New York, NY');
-  const href = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'https://maps.apple.com/?q=' + q : 'https://www.google.com/maps/search/?api=1&query=' + q;
-  return `<a class="addr" href="${href}" target="_blank" rel="noopener">${addr}</a>`;
+// Escapes sheet text, then makes phone numbers, emails and web addresses tappable.
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+function linkify(text) {
+  return esc(text).replace(/([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(\b\d{3}-\d{3}-\d{4}\b)|(\b(?:https?:\/\/)?(?:[\w-]+\.)+(?:com|org|gov|edu|net)(?:\/[\w\-./?=&%]*)?)/g, (m, email, phone, url) => {
+    if (email) return `<a href="mailto:${email}">${email}</a>`;
+    if (phone) return `<a href="tel:+1${phone.replace(/\D/g, '')}">${phone}</a>`;
+    return `<a href="${/^https?:/.test(url) ? url : 'https://' + url}" target="_blank" rel="noopener">${url}</a>`;
+  });
 }
 
 /* Simple line icons (24px grid) */
@@ -577,8 +578,6 @@ function sanitize() {
 function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
 function addDays(dt, n) { const x = new Date(dt); x.setDate(x.getDate() + n); return x; }
 function diffDays(a, b) { return Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); }
-// The Tue or Fri before surgery (when the PA usually does the video visit).
-function priorTueFri(dt) { let x = addDays(dt, -2); while (x.getDay() !== 2 && x.getDay() !== 5) x = addDays(x, -1); return x; }
 const fmtLong = dt => dt.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' });  // weekdays are always abbreviated (Sat)
 const fmtShort = dt => dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const monAbbr = dt => dt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
@@ -589,10 +588,21 @@ function context() {
   const days = surgery ? diffDays(surgery, today()) : null; // >0 before, 0 day of, <0 after
   let phase = null;
   if (days !== null) phase = days >= 2 ? 'pre' : days >= 0 ? 'day' : 'post';
-  const surgeon = SURGEONS[settings.s] || SURGEONS.lomas; // only one team for now
-  const proc = PROCEDURES[settings.p] || null;
-  return { surgery, days, phase, surgeon, proc, kind: proc ? proc.kind : null };
+  const surgeon = SURGEONS[settings.s] || null; // no default: never show another surgeon's instructions
+  const procs = procList(settings.p).map(k => PROCEDURES[k]).filter(Boolean);
+  const proc = procs[0] || null;
+  // The patient's instruction rows, once that surgeon's file has loaded (see ensureRows).
+  const entry = settings.s ? loadRows(settings.s) : null;
+  const rows = entry && entry.rows ? resolveCombined(entry.rows, { surgeon: settings.s, procedures: procList(settings.p), region: settings.a, office: surgeon ? surgeon.name + '’s office' : '' }) : null;
+  return { surgery, days, phase, surgeon, proc, procs, rows, loading: !!entry && !entry.rows && !entry.failed, failed: !!entry && !!entry.failed };
 }
+// Re-render once a surgeon's rows arrive.
+function ensureRows() {
+  if (!settings.s) return;
+  const e = loadRows(settings.s);
+  if (!e.rows && !e.waiting) { e.waiting = true; e.then(() => render()); }
+}
+const surgeonName = c => c.surgeon ? c.surgeon.name : 'your surgeon';
 
 /* ============================================================
    RENDER HELPERS
@@ -615,11 +625,41 @@ const acc = (icon, color, title, body) =>
 const group = inner => `<div class="group">${inner}</div>`;
 const title = (t, note = '') => `<h2 class="sec-title">${t}</h2>${note ? `<p class="sec-note">${note}</p>` : ''}`;
 
-// Shows procedure-specific text; if the procedure is unknown, shows both labeled.
-function byKind(c, scope, open) {
-  if (c.kind === 'scope') return scope;
-  if (c.kind === 'open') return open;
-  return `<p><strong>Elbow arthroscopy:</strong></p>${scope}<p><strong>Open surgery (biceps, UCL, nerve):</strong></p>${open}`;
+/* Category look: icon and color for each Lookups category (unlisted ones get a doc icon). */
+const CAT_STYLE = {
+  'Contacts': ['phone', 'var(--green)'], 'Logistics': ['pin', 'var(--orange)'], 'Appointments': ['cal', 'var(--blue)'],
+  'Education': ['play', 'var(--pink)'], 'Fasting': ['moon', 'var(--indigo)'], 'Medications to stop': ['pill', 'var(--red)'],
+  'Day-of prep': ['drop', 'var(--blue)'], 'Home preparation': ['hospital', 'var(--orange)'], 'Equipment': ['clip', 'var(--gray)'],
+  'Surgery day': ['clock', 'var(--teal)'], 'Post-op medications': ['pill', 'var(--green)'], 'Wound care': ['drop', 'var(--blue)'],
+  'Icing': ['snow', 'var(--teal)'], 'Swelling': ['drop', 'var(--indigo)'], 'Brace / sling': ['sling', 'var(--accent)'],
+  'Weight bearing': ['activity', 'var(--orange)'], 'Range of motion': ['activity', 'var(--teal)'], 'Activity': ['car', 'var(--gray)'],
+  'Home exercises': ['activity', 'var(--orange)'], 'Physical therapy': ['activity', 'var(--accent)'], 'Rehab overview': ['doc', 'var(--accent)'],
+  'Rehab milestones': ['check', 'var(--green)'], 'Return to activity': ['activity', 'var(--green)'], 'Nutrition': ['leaf', 'var(--green)'],
+  'Lifestyle': ['nosmoke', 'var(--red)'], 'Warning signs': ['alert', 'var(--red)'],
+};
+const catStyle = cat => CAT_STYLE[cat] || ['doc', 'var(--gray)'];
+const catIndex = cat => { const i = GD.categories.indexOf(cat); return i < 0 ? 999 : i; };
+
+// One instruction as a list item: "If ..." tag for conditions we can't check, important rows in bold.
+function instr(r, { timing = false } = {}) {
+  const when = timing && r.timing && !/^any time$/i.test(r.timing) ? `<span class="in-when">${esc(r.timing)}</span>` : '';
+  const ifTag = r.ifLabel ? `<span class="in-if${r.conflict ? ' warn' : ''}">${esc(r.ifLabel)}</span>` : '';
+  const text = r.important ? `<strong>${linkify(r.text)}</strong>` : linkify(r.text);
+  return `<li class="instr${r.important ? ' important' : ''}">${ifTag}${when}${text}</li>`;
+}
+const instrList = (rows, opts) => '<ul class="instrs">' + rows.map(r => instr(r, opts)).join('') + '</ul>';
+
+// Undated rows, one collapsible group per category, in the sheet's category order.
+function categoryGroups(rows, { timing = true } = {}) {
+  const by = new Map();
+  for (const r of rows) { const k = r.category || 'Other'; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const cats = [...by.keys()].sort((a, b) => catIndex(a) - catIndex(b));
+  if (!cats.length) return '';
+  return group(cats.map(cat => {
+    const [icon, color] = catStyle(cat), list = by.get(cat);
+    const n = list.length > 1 ? ` <span class="acc-n">${list.length}</span>` : '';
+    return `<details class="acc"><summary>${tile(icon, color)}<span class="row-title">${esc(cat)}${n}</span><span class="chev"></span></summary><div class="acc-body">${instrList(list, { timing })}</div></details>`;
+  }).join(''));
 }
 
 function checklist(id, items) {
@@ -701,85 +741,73 @@ function calAllBtn(c, phase) {
 }
 
 /* ============================================================
-   STEPS (the dated checklists)
-   id = stable key (checkmarks, calendar). calM/calD = calendar
-   badge when there's no date. calTitle = calendar event name.
+   STEPS (the dated checklists), built from sheet rows that have a start_day.
+   Rows on the same day in the same category become one step, titled by
+   the category (or the row's title, if the sheet ever adds that column).
+   id = stable key for checkmarks, calendar and "Set the date".
    ============================================================ */
+function calBadgeText(off) {
+  const n = Math.abs(off);
+  if (n >= 14 && n % 7 === 0) return ['WEEKS', String(n / 7)];
+  return [n === 1 ? 'DAY' : 'DAYS', String(n)];
+}
+function makeSteps(c, rows, phase) {
+  const by = new Map();
+  for (const r of rows) {
+    const k = `${phase}|${r.start}|${r.category || ''}`;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(r);
+  }
+  return [...by.entries()].map(([id, rs]) => {
+    const off = rs[0].start;
+    const ends = rs.map(r => r.end);
+    // A short range ("1 to 2 days before", "days 10 to 14") keeps the step open until its last day.
+    let until = ends.every(e => e != null) ? Math.max(...ends) : null;
+    if (until != null && (until === off || until - off > 7 || (phase === 'pre' && until >= 0))) until = null;
+    const isAppt = rs[0].category === 'Appointments';
+    const set = isAppt && c.surgery ? appt(id) : null;
+    const [calM, calD] = calBadgeText(off);
+    const named = rs.find(r => r.title);
+    const it = {
+      id, off, until, calM, calD,
+      rel: phase === 'pre' ? (rs[0].timing || `${Math.abs(off)} days before`) : (until != null ? `Days ${off} to ${until}` : `Day ${off}`),
+      title: esc(named ? named.title : (rs[0].category || 'To do')),
+      body: instrList(rs) + (isAppt && c.surgery ? `<p>${set ? 'You set this date.' : '<strong>This date is approximate.</strong> Once the office books it, set the date here.'}</p>` : ''),
+      appt: isAppt, approx: isAppt && !set,
+    };
+    if (set) { it.at = set; it.until = null; it.off = diffDays(set, c.surgery); }
+    return it;
+  });
+}
+const sortSteps = (c, items) => items.sort((a, b) => c.surgery ? stepDate(c, a) - stepDate(c, b) : a.off - b.off);
+
 function preSteps(c) {
-  const items = [
-    { id: 'glp1', off: -8, calM: 'DAYS', calD: '8', rel: '8 days before', title: 'Stop GLP-1 medicine, if you take one', body: ul([
-      'Tell us the date of your last dose.',
-      'If you don’t stop, your surgery may be canceled.',
-      'GLP-1 medicines include Ozempic, Wegovy, Mounjaro, Zepbound and Rybelsus.',
-    ]) },
-    { id: 'vit', off: -7, calM: 'DAYS', calD: '7', rel: '7 days before', title: 'Start vitamins D and C (daily)',
-      calTitle: 'Take vitamins D and C', rrule: c => `FREQ=DAILY;UNTIL=${ymdC(addDays(c.surgery, 42))}`, body: ul([
-      'Vitamin D: 2,000 IU every day',
-      'Vitamin C: 1,000 mg every day',
-      'Keep taking them until 6 weeks after surgery.',
-      'Using the XR recovery program? Start it today too (it runs until 2 weeks after surgery).',
-    ]) },
-    { id: 'nsaid', off: -5, calM: 'DAYS', calD: '5', rel: '5 days before', title: 'Stop pain relievers, aspirin and supplements', body: ul([
-      'Stop Advil, Motrin, ibuprofen, Aleve and naproxen.',
-      'Stop aspirin and blood thinners, <strong>unless your primary care doctor or cardiologist tells you otherwise</strong>. Follow their plan and let us know.',
-      'Stop herbal supplements and other vitamins.',
-      'Keep taking vitamins D and C, and XR or Klean Athlete if you use them.',
-      'Tylenol is OK until the day before surgery.',
-    ]) },
-    { id: 'pa', appt: true, approx: !appt('pa'), at: c.surgery ? (appt('pa') || priorTueFri(c.surgery)) : null, off: -3, calM: 'DAYS', calD: '3-4', rel: 'The Tue or Fri before', title: 'Video visit with our PA', body: ul([
-      'On MyChart, usually the Tue or Fri morning before surgery.',
-      appt('pa') ? 'You set this date. Check MyChart for the time.' : '<strong>This date is approximate.</strong> The office books it when your surgery is scheduled. Check MyChart for the exact day and time.',
-      'We’ll go over what to expect before and after surgery and answer your questions.',
-    ]) },
-    { id: 'shave', off: -3, calM: 'DAYS', calD: '3', rel: '3 days before', title: 'Stop shaving', body: ul([
-      'Don’t shave anywhere on your body until after surgery.',
-    ]) },
-    { id: 'rx', off: -2, until: -1, calM: 'DAYS', calD: '1-2', rel: '1 to 2 days before', title: 'Pick up your prescriptions', body: ul([
-      'We send them to your pharmacy.',
-      'A MyChart message explains each one.',
-      '<strong>Don’t start them until the day after surgery.</strong>',
-    ]) },
-    { id: 'nurse', off: -1, calM: 'DAY', calD: '1', rel: '1 day before', title: 'A nurse calls with your arrival time', body: ul([
-      '<strong>Nothing to eat or drink after midnight.</strong>',
-      'Plan to arrive at least 2 hours before surgery.',
-      'Arrival times aren’t available before this call.',
-    ]) },
-    { id: 'surgery', off: 0, calM: 'DAY', calD: '0', rel: 'Surgery day', title: 'Surgery', surgery: true,
-      calTitle: `${c.proc ? c.proc.label : (AREAS[settings.a] ? AREAS[settings.a].label : 'Elbow') + ' surgery'} with ${c.surgeon.name}`, body: ul([
-      'Arrive at least 2 hours before surgery.',
-      'Bring your photo ID and insurance card.',
-      'An adult must take you home.',
-    ]) },
-  ];
-  if (c.surgery) items.sort((a, b) => stepDate(c, a) - stepDate(c, b));
-  return items;
+  if (!c.rows) return [];
+  const items = makeSteps(c, plan(c).preDated, 'pre');
+  const what = c.proc ? procLabel(settings.p) : (AREAS[settings.a] ? AREAS[settings.a].label + ' surgery' : 'Surgery');
+  items.push({ id: 'surgery', off: 0, calM: 'DAY', calD: '0', rel: 'Surgery day', title: 'Surgery', surgery: true,
+    calTitle: what + (c.surgeon ? ' with ' + c.surgeon.name : '') });
+  return sortSteps(c, items);
+}
+function postSteps(c) {
+  return c.rows ? sortSteps(c, makeSteps(c, plan(c).postDated, 'post')) : [];
 }
 
-function postSteps(c) {
-  return [
-    { id: 'home', off: 0, calM: 'DAY', calD: '0', rel: 'Surgery day', title: 'Home the same day', surgery: true, noCal: true, body: ul([
-      'Rest and keep the sling on.',
-      'Your arm will be numb for 1 to 3 days.',
-    ]) },
-    { id: 'rxstart', off: 1, calM: 'DAY', calD: '1', rel: 'Day 1', title: 'Start your prescriptions', body: ul([
-      'Take them with food.',
-      'Follow the MyChart message for how to take them.',
-    ]) },
-    { id: 'shower', off: 2, calM: 'DAY', calD: '2', rel: 'Day 2', title: 'You may shower', body: byKind(c,
-      ul(['No baths.', 'You may take off the bandage and sling to shower.', 'Don’t use waterproof band-aids.']),
-      ul(['No baths.', 'You may take off the sling to shower.', 'Keep the splint on and dry.'])) },
-    appt('checkup') && c.surgery
-      ? { id: 'checkup', appt: true, at: appt('checkup'), off: diffDays(appt('checkup'), c.surgery), calM: 'DAYS', calD: '10+', rel: 'Day ' + diffDays(appt('checkup'), c.surgery), title: 'First check-up', body: ul(checkupBody(c)) }
-      : { id: 'checkup', appt: true, off: 10, until: 14, calM: 'DAYS', calD: '10+', rel: 'Days 10 to 14', title: 'First check-up', body: ul(checkupBody(c)) },
-    { id: 'vitstop', off: 42, calM: 'WEEKS', calD: '6', rel: '6 weeks', title: 'Stop vitamins D and C' },
-  ];
-}
-function checkupBody(c) {
-  return [
-    'We remove your stitches' + (c.kind === 'scope' ? '.' : ' and splint.'),
-    'You’ll start physical therapy.',
-    appt('checkup') ? 'You set this date.' : 'Call to schedule if you haven’t yet. Once it’s booked, set the date here.',
-  ];
+// Which rows go where on the three tabs.
+function plan(c) {
+  const rows = c.rows || [];
+  const general = r => r.category !== 'Contacts' && r.category !== 'Warning signs';
+  return {
+    contacts: rows.filter(r => r.category === 'Contacts'),
+    warnings: rows.filter(r => r.category === 'Warning signs'),
+    fasting: rows.filter(r => r.category === 'Fasting'),
+    preDated: rows.filter(r => general(r) && r.phase === 'Pre-op' && r.start != null),
+    preInfo: rows.filter(r => general(r) && r.phase === 'Pre-op' && r.start == null),
+    day: rows.filter(r => general(r) && r.phase === 'Day of surgery' && r.category !== 'Fasting'),
+    postDated: rows.filter(r => general(r) && r.phase === 'Post-op' && r.start != null && r.start > 0),
+    // Ongoing care, plus before-surgery items that carry on after surgery (e.g. vitamins until 6 weeks).
+    postInfo: rows.filter(r => general(r) && ((r.phase === 'Post-op' && !(r.start > 0)) || (r.phase === 'Pre-op' && r.end > 0))),
+  };
 }
 
 /* ============================================================
@@ -793,7 +821,7 @@ function checkupBody(c) {
    ============================================================ */
 const ymdC = dt => `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, '0')}${String(dt.getDate()).padStart(2, '0')}`;
 const findStep = (c, id) => [...preSteps(c), ...postSteps(c)].find(it => it.id === id);
-const stepPhase = id => ['rxstart', 'shower', 'checkup', 'vitstop', 'home'].includes(id) ? 'post' : 'pre';
+const stepPhase = id => id.startsWith('post|') ? 'post' : 'pre';
 function htmlToText(html) {
   const d = document.createElement('div');
   d.innerHTML = html.replace(/<li>/g, '\n• ').replace(/<\/p>/g, '\n');
@@ -916,180 +944,55 @@ actionDlg.addEventListener('click', e => {
   }
 });
 
-// Shared by Before and Recovery.
-const EATING = ul([
-  'Good nutrition helps your body heal. Keep it up before <strong>and</strong> after surgery.',
-  '<strong>Protein at every meal:</strong> chicken, fish or lean meat, or beans and lentils if you’re vegetarian or vegan.',
-  '<strong>Leafy greens:</strong> spinach, kale.',
-  '<strong>Limit</strong> sugary drinks and processed foods.',
-  '<strong>Vitamins:</strong> vitamin D 2,000 IU and vitamin C 1,000 mg every day, from 1 week before to 6 weeks after surgery.',
-  '<strong>Optional, choose one:</strong> the XR Recovery Program (<a href="https://xrscience.org" target="_blank" rel="noopener">xrscience.org</a>, 1 week before to 2 weeks after surgery, 20% off with code <strong>GLMDNYU20</strong>), or Klean Athlete on Amazon (HMB + amino acids, or collagen + vitamin C in berry).',
-]);
-// Packet: "strongly recommended, reach out for guidance". The healing and quitline lines are general guidance, not from the packet.
-const SMOKING = ul([
-  '<strong>Quitting is strongly recommended because it helps you heal.</strong>',
-  'Smoking slows healing of bone, tendons and skin, and raises the risk of infection.',
-  'Ask us if you’d like help quitting.',
-  'Free help: NY State Smokers’ Quitline, <a href="tel:+18666978487">1-866-NY-QUITS</a> (1-866-697-8487).',
-]);
-
 /* ============================================================
    PHASE CONTENT
    ============================================================ */
+// Shown instead of the tab content when there's nothing to show yet.
+function emptyState(c) {
+  if (!c.surgeon) return `<div class="callout purple" style="margin-top:8px">${tile('users', 'var(--accent)')}<div class="row-main">
+      <div class="row-title">Choose your surgeon</div>
+      <p>Your instructions depend on your surgeon and your surgery.</p>
+      <button class="btn" type="button" style="margin-top:12px" onclick="openSetup()">Add details</button></div></div>`;
+  if (c.loading) return '<p class="sec-note" style="padding:16px 4px">Loading your instructions…</p>';
+  if (c.failed) return `<div class="callout red" style="margin-top:8px">${tile('alert', 'var(--red)')}<div class="row-main"><div class="row-title">Couldn’t load your instructions</div><p>Check your connection, then reload the page.</p></div></div>`;
+  return '';
+}
+// Shown while the site is built with unreviewed rows (tools/build_data.py --drafts).
+const draftBanner = () => GD.drafts ? `<div class="callout draft">${tile('alert', 'var(--orange)')}<div class="row-main"><div class="row-title">Draft instructions</div><p>Not yet reviewed by the surgeons. For testing only.</p></div></div>` : '';
+
 function renderPre(c) {
-  const S = c.surgeon;
-  return `
+  const e = emptyState(c); if (e) return e;
+  const P = plan(c);
+  return `${draftBanner()}
     <div class="sec-row"><h2 class="sec-title">Your checklist</h2>${calAllBtn(c, 'pre')}</div>
     ${group(steps(c, preSteps(c), 'pre'))}
-
-    ${title('Good to know')}
-    ${group(
-      row('pill', 'var(--green)', 'What are my prescriptions for?', more(ul([
-        'Give us your pharmacy and any medicine allergies.',
-        '<strong>Aspirin</strong> prevents blood clots.',
-        '<strong>Diclofenac</strong> eases pain and swelling.',
-        '<strong>Cephalexin</strong> is an antibiotic.',
-        '<strong>Percocet</strong> is a strong pain medicine. Use only if needed.',
-      ]))) +
-      row('leaf', 'var(--green)', 'Eating for recovery', '<div class="row-sub">Before and after surgery</div>' + more(EATING))
-    )}
-
-    ${title('More information')}
-    ${group(
-      acc('clip', 'var(--blue)', 'Medical clearance', ul([
-        'We’ll tell you if you need it.',
-        'If you do, surgery can’t happen without it.',
-      ])) +
-      acc('nosmoke', 'var(--red)', 'Smoking', SMOKING) +
-      acc('play', 'var(--pink)', 'Videos about your surgery', `<p>Go to <a href="${S.website}" target="_blank" rel="noopener">${S.website.replace('https://', '')}</a>, then Patient Information, then Patient Education.</p>`) +
-      acc('pin', 'var(--orange)', 'Where surgery happens', `<p>${S.name} operates on ${S.opDays} at one of:</p>${ul(S.sites.map(x => `${x.name}<br>${mapLink(x.addr)}`))}`) +
-      acc('doc', 'var(--gray)', 'Work and disability forms', ul([
-        'Send as a scanned PDF on MyChart, or by fax.',
-        'FMLA forms: before surgery. Disability forms: after.',
-        'They take 5 to 7 business days.',
-      ]))
-    )}
-  `;
+    ${P.preInfo.length ? title('Good to know') + categoryGroups(P.preInfo) : ''}`;
 }
 
 function renderDay(c) {
-  return `
-    ${title('The night before')}
-    <div class="callout purple">${tile('moon', 'var(--indigo)')}<div class="row-main">
-      <div class="row-title">Nothing to eat or drink after midnight</div>
-      ${more(ul([
-        'No food, gum, mints or hard candy.',
-        'No drinks: no coffee, soda, juice, milk, protein shakes, smoothies or alcohol.',
-        'No smoking or tobacco.',
-        'If the nurse says so, you may take your approved medicines with a small sip of water, up to 2 hours before check-in.',
-        'On a GLP-1 medicine (like Ozempic)? Nothing for 12 hours before check-in.',
-      ]))}
-    </div></div>
-
-    ${title('The morning of')}
-    ${group(
-      row('drop', 'var(--blue)', 'Getting ready', more(ul([
-        'Shower and brush your teeth as usual. Don’t swallow the water.',
-        'No lotion, makeup, deodorant or perfume.',
-        'Wear glasses, not contact lenses.',
-        'Remove nail polish and artificial nails if you can.',
-        'Wear a shirt that buttons or zips in front, and supportive shoes.',
-        'Leave jewelry and valuables at home.',
-      ]))) +
-      row('users', 'var(--orange)', 'Someone must take you home', more(ul([
-        'An adult must be in the building to take you home.',
-        'They don’t need to stay all day.',
-      ])))
-    )}
-
-    ${title('What to bring', 'Tap to check off.')}
-    ${group(checklist('bring', [
-      'Photo ID',
-      'Insurance card',
-      'List of your medicines and allergies',
-      'Glasses',
-      'Case for dentures, if you have them',
-    ]))}
-
-    ${title('What to expect')}
-    ${group(
-      row('clock', 'var(--teal)', 'You go home the same day', more(ul([
-        'Arrive at least 2 hours before surgery. The nurse gives you the exact time.',
-        'Surgery takes 30 minutes to 2 hours. You go home 1 to 2 hours after.',
-        'Plan for about 3½ to 6 hours in total.',
-        `${c.surgeon.name} will see you before surgery.`,
-      ]))) +
-      row('bed', 'var(--indigo)', 'Anesthesia', more(ul([
-        'You’ll be asleep, breathing on your own.',
-        'A nerve block numbs your arm for 1 to 3 days.',
-        'Pain may start as the numbness wears off.',
-      ])))
-    )}
-  `;
+  const e = emptyState(c); if (e) return e;
+  const P = plan(c);
+  return `${draftBanner()}
+    ${P.fasting.length ? title('The night before') + `<div class="callout purple">${tile('moon', 'var(--indigo)')}<div class="row-main"><div class="row-title">Eating and drinking</div>${instrList(P.fasting)}</div></div>` : ''}
+    ${P.day.length ? title('Surgery day') + categoryGroups(P.day, { timing: false }) : ''}`;
 }
 
 function renderPost(c) {
-  return `
-    <div class="callout red" style="margin-top:8px">${tile('alert', 'var(--red)')}<div class="row-main">
-      <div class="row-title">Call us right away if you have</div>
-      ${ul([
-        'Fever over 101°F or chills',
-        'Bleeding or fluid soaking the bandage',
-        'Pain that keeps getting worse',
-        'An arm or hand that is cold, blue, tingly or numb',
-      ])}
-      ${more(ul([
-        'More swelling or redness',
-        'Vomiting, diarrhea or stomach pain that won’t stop',
-        'No bowel movement for 3 days, even with a laxative',
-      ]), 'Other warning signs', 'Hide')}
-      <p>Call the office day or night. Numbers are below.</p>
-    </div></div>
-
-    <div class="sec-row"><h2 class="sec-title">Your recovery</h2>${calAllBtn(c, 'post')}</div>
-    ${group(steps(c, postSteps(c), 'post'))}
-
-    ${title('Caring for your arm')}
-    ${group(
-      row('sling', 'var(--accent)', c.kind === 'scope' ? 'Sling' : 'Splint and sling', more(byKind(c,
-        ul(['Wear the sling for support.', 'You can take it off to shower and dress.']),
-        ul(['<strong>Don’t remove the splint.</strong> We take it off at your check-up.', 'Wear the sling. You can take it off to shower and dress.'])))) +
-      row('drop', 'var(--blue)', 'Showering, from day 2', more(byKind(c,
-        ul(['No baths.', 'Let soapy water run over the cuts. Don’t scrub.', 'Pat dry. Put on new band-aids every day.', 'Don’t use waterproof band-aids.']),
-        ul(['No baths.', 'Cover the splint with a plastic bag.', 'Keep it dry.'])))) +
-      row('snow', 'var(--teal)', 'Ice', more(ul(['10 to 15 minutes on, then 10 to 15 minutes off.', 'At least 3 to 4 times a day.', 'Never directly on the skin.']) + (c.kind === 'scope' ? '' : '<p>If you have a splint, the cold won’t get through it much.</p>'))) +
-      row('pill', 'var(--green)', 'Medicines', more(ul([
-        'Take them with food.',
-        'Don’t take extra Tylenol. Percocet already has it.',
-        'Don’t take Advil or Aleve. Diclofenac works the same way.',
-        'Constipated? Try Dulcolax or Miralax, and let us know right away.',
-      ])))
-    )}
-
-    ${title('More information')}
-    ${group(
-      acc('leaf', 'var(--green)', 'Eating for recovery', EATING) +
-      acc('activity', 'var(--orange)', 'Exercises and therapy', byKind(c,
-        ul(['You’ll get home exercises when you leave the hospital.']),
-        ul(['No exercises while in the splint.', 'At your check-up you’ll get a hinged elbow brace and start therapy.'])) +
-        `<p>Therapy plans are at <a href="${c.surgeon.website}" target="_blank" rel="noopener">${c.surgeon.website.replace('https://', '')}</a>.</p>`) +
-      acc('car', 'var(--gray)', 'Driving', ul([`Not until ${c.surgeon.name} says it’s OK.`, 'Usually 2 to 6 weeks.'])) +
-      acc('nosmoke', 'var(--red)', 'Smoking', SMOKING) +
-      acc('doc', 'var(--gray)', 'Disability forms', ul(['Send as a scanned PDF on MyChart, or by fax.', 'They take 5 to 7 business days.']))
-    )}
-  `;
+  const e = emptyState(c); if (e) return e;
+  const P = plan(c), post = postSteps(c);
+  return `${draftBanner()}
+    ${P.warnings.length ? `<div class="callout red" style="margin-top:8px">${tile('alert', 'var(--red)')}<div class="row-main">
+      <div class="row-title">Call right away if you have</div>${instrList(P.warnings)}<p>Phone numbers are below.</p></div></div>` : ''}
+    ${post.length ? `<div class="sec-row"><h2 class="sec-title">Your recovery</h2>${calAllBtn(c, 'post')}</div>${group(steps(c, post, 'post'))}` : ''}
+    ${P.postInfo.length ? title('Caring for yourself') + categoryGroups(P.postInfo) : ''}`;
 }
 
 function renderContacts(c) {
-  const tel = p => 'tel:+1' + p.replace(/\D/g, '');
-  const packetBtn = c.surgeon.packet ? group(`<button type="button" class="row linkrow" data-packet>${tile('doc', 'var(--accent)')}<span class="row-main"><span class="row-title" style="display:block">View the full surgery packet</span><span class="row-sub" style="display:block">All the instructions from ${c.surgeon.name}’s office</span></span><span class="chev"></span></button>`) : '';
-  return `${packetBtn}${title('Contact us')}
-    ${group(
-      c.surgeon.contacts.map(x => `<div class="row contact">${tile('phone', 'var(--green)')}<div class="row-main"><div class="row-title">${x.name}</div><div class="row-sub">${x.who}. ${x.role}</div></div><a class="call" href="${tel(x.phone)}">${svg('phone')}Call</a></div>`).join('') +
-      row('chat', 'var(--teal)', 'MyChart', '<div class="row-sub">Message us with non-urgent questions (replies in 1 to 3 business days), and see your appointments and instructions.</div>') +
-      row('moon', 'var(--indigo)', 'Nights and weekends', '<div class="row-sub">Call either number to reach the doctor on call.</div>') +
-      `<div class="row contact">${tile('hospital', 'var(--red)')}<div class="row-main"><div class="row-title">Orthopedic urgent care</div><div class="row-sub">${URGENT_CARE.name}<br>${mapLink(URGENT_CARE.addr)}. ${URGENT_CARE.hours}.</div></div><a class="call" href="${tel(URGENT_CARE.phone)}">${svg('phone')}Call</a></div>`
-    )}`;
+  if (!c.surgeon || !c.rows) return '';
+  const P = plan(c);
+  const rows = P.contacts.length ? P.contacts.map(r => `<div class="row contact">${tile('phone', 'var(--green)')}<div class="row-main">${r.ifLabel ? `<span class="in-if">${esc(r.ifLabel)}</span>` : ''}<div class="row-sub">${linkify(r.text)}</div></div></div>`).join('')
+    : c.surgeon.phone ? `<div class="row contact">${tile('phone', 'var(--green)')}<div class="row-main"><div class="row-title">${esc(c.surgeon.fullName)}</div><div class="row-sub">${linkify(c.surgeon.phone)}</div></div></div>` : '';
+  return rows ? title('Contact us') + group(rows) : '';
 }
 
 function renderHero(c) {
@@ -1107,24 +1010,24 @@ function renderHero(c) {
   if (d >= 2) {
     el.innerHTML = `<div class="hero-num">${d}</div><div class="hero-label">days until surgery</div><div class="hero-sub">${fmtLong(c.surgery)}</div>${nextRow(nextStep(c, preSteps(c)))}`;
   } else if (d === 1) {
-    el.innerHTML = `<div class="hero-kicker">${fmtLong(c.surgery)}</div><div class="hero-big">Surgery is tomorrow</div><div class="hero-alert">Nothing to eat or drink after midnight</div>`;
+    el.innerHTML = `<div class="hero-kicker">${fmtLong(c.surgery)}</div><div class="hero-big">Surgery is tomorrow</div>${plan(c).fasting.length ? '<div class="hero-alert">Check the eating and drinking rules for tonight</div>' : ''}`;
   } else if (d === 0) {
-    el.innerHTML = `<div class="hero-kicker">${fmtLong(c.surgery)}</div><div class="hero-big">Today is surgery day</div><div class="hero-sub">Arrive at least 2 hours early. Bring your ID and insurance card.</div>`;
+    el.innerHTML = `<div class="hero-kicker">${fmtLong(c.surgery)}</div><div class="hero-big">Today is surgery day</div><div class="hero-sub">Your steps for today are below.</div>`;
   } else {
     const n = -d;
     const sub = n < 14 ? `Week ${Math.floor(n / 7) + 1} of recovery` : `${Math.floor(n / 7)} weeks since surgery`;
-    el.innerHTML = `<div class="hero-kicker">Days since surgery</div><div class="hero-num">${n}</div><div class="hero-label">${sub}</div>${nextRow(nextStep(c, postSteps(c).filter(it => it.off > 0)))}`;
+    el.innerHTML = `<div class="hero-kicker">Days since surgery</div><div class="hero-num">${n}</div><div class="hero-label">${sub}</div>${nextRow(nextStep(c, postSteps(c)))}`;
   }
 }
 
 /* ============================================================
    ABOUT YOUR SURGERY: short, plain-language summaries (one per surgery).
    Written with AI help; keep them short, about what the repair does.
-   Keyed by surgery, shared by all surgeons. In the text, {surgeon} / {Surgeon} become the
+   Keyed by the sheet's procedure_id, shared by all surgeons. In the text, {surgeon} / {Surgeon} become the
    patient's surgeon (e.g. "Dr. Lomas"), or "your surgeon" / "Your surgeon" if none is set.
    ============================================================ */
 const ABOUT = {
-  scope: {
+  elbow_arthroscopy: {
     title: 'Elbow arthroscopy',
     lede: 'Uses a tiny camera to look inside your elbow joint and treat problems through very small cuts.',
     sections: [
@@ -1134,7 +1037,7 @@ const ABOUT = {
     ],
     source: 'Based on: AAOS OrthoInfo, <a href="https://www.orthoinfo.org/bodypart/elbow/elbow-arthroscopy/" target="_blank" rel="noopener">“Elbow Arthroscopy”</a>.',
   },
-  ucl: {
+  ucl_repair: {
     title: 'UCL repair',
     lede: 'Fixes or rebuilds the ulnar collateral ligament (UCL), a strong band on the inner side of your elbow.',
     sections: [
@@ -1144,7 +1047,7 @@ const ABOUT = {
     ],
     source: 'Based on: AAOS OrthoInfo, <a href="https://www.orthoinfo.org/bodypart/elbow/ulnar-collateral-ligament-ucl-injury/" target="_blank" rel="noopener">“Ulnar Collateral Ligament (UCL) Injury”</a>.',
   },
-  unt: {
+  ulnar_nerve_transposition: {
     title: 'Ulnar nerve transposition',
     lede: 'Moves the ulnar nerve (your “funny bone” nerve) to a new spot, so it isn’t squeezed or stretched when you bend your elbow.',
     sections: [
@@ -1154,7 +1057,7 @@ const ABOUT = {
     ],
     source: 'Based on: AAOS OrthoInfo, <a href="https://www.orthoinfo.org/bodypart/elbow/ulnar-nerve-entrapment-at-the-elbow/" target="_blank" rel="noopener">“Cubital Tunnel Syndrome”</a>.',
   },
-  epi: {
+  epicondylectomy: {  // not in the sheet's Procedures tab yet, so not reachable
     title: 'Epicondylectomy',
     lede: 'Removes part of a bony bump (epicondyle) on the side of your elbow.',
     sections: [
@@ -1164,7 +1067,7 @@ const ABOUT = {
     ],
     source: 'Based on: AAOS OrthoInfo, <a href="https://www.orthoinfo.org/bodypart/elbow/ulnar-nerve-entrapment-at-the-elbow/" target="_blank" rel="noopener">“Cubital Tunnel Syndrome”</a> and <a href="https://www.orthoinfo.org/bodypart/elbow/tennis-elbow-lateral-epicondylitis/" target="_blank" rel="noopener">“Tennis Elbow”</a>.',
   },
-  dbr: {
+  distal_biceps_repair: {
     title: 'Distal biceps repair',
     lede: 'Reattaches your biceps tendon to the forearm bone, just below the elbow.',
     sections: [
@@ -1176,31 +1079,30 @@ const ABOUT = {
   },
 };
 
-function renderAbout(a) {
+function renderAbout(list) {
   // Only the surgeon the patient chose (no default), so the wording never names the wrong doctor.
   const sg = SURGEONS[settings.s] || null;
   const fill = html => html.replace(/\{surgeon\}/g, sg ? sg.name : 'your surgeon').replace(/\{Surgeon\}/g, sg ? sg.name : 'Your surgeon');
-  const packet = sg && sg.packet ? group(`<button type="button" class="row linkrow" data-packet>${tile('doc', 'var(--accent)')}<span class="row-main"><span class="row-title" style="display:block">View the full surgery packet</span><span class="row-sub" style="display:block">All the instructions from ${sg.name}’s office</span></span><span class="chev"></span></button>`) : '';
   return fill(`<div class="wrap">
     <div class="ab-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>AI-written general summary of this operation. It doesn’t include the details of your case. Always follow what {surgeon} and your care team tell you.</span></div>
-    ${packet ? `<div style="margin-top:12px">${packet}</div>` : ''}
-    <h2 class="ab-h">${a.title}</h2>
+    ${list.map(a => `<h2 class="ab-h">${a.title}</h2>
     <p class="ab-lede">${a.lede}</p>
     ${a.fig ? `<figure class="ab-fig" style="margin:0 0 12px">${a.fig}</figure>` : ''}
     ${a.sections.map(([h, body]) => `<div class="ab-card"><h3>${h}</h3>${body}</div>`).join('')}
-    ${a.source ? `<p class="ab-src">${a.source}</p>` : ''}
+    ${a.source ? `<p class="ab-src">${a.source}</p>` : ''}`).join('')}
   </div>`);
 }
+const aboutFor = p => procList(p).map(k => ABOUT[k]).filter(Boolean);
 
 function renderHeader(c) {
   document.getElementById('todayLbl').textContent = fmtLong(today());
   const t = document.getElementById('sbT'), s = document.getElementById('sbS');
   if (!settings.p && !settings.s && !c.surgery) { t.textContent = 'Add your surgery details'; s.textContent = 'Surgeon, surgery and date'; }
   else {
-    t.textContent = settings.p ? PROCEDURES[settings.p].label : (AREAS[settings.a] ? AREAS[settings.a].label : 'Elbow') + ' surgery';
+    t.textContent = settings.p ? procLabel(settings.p) : AREAS[settings.a] ? AREAS[settings.a].label + ' surgery' : 'Your surgery';
     s.textContent = [settings.s ? SURGEONS[settings.s].name : '', c.surgery ? fmtLong(c.surgery) : 'No date yet'].filter(Boolean).join(' · ');
   }
-  document.getElementById('aboutBtn').hidden = !ABOUT[settings.p];
+  document.getElementById('aboutBtn').hidden = !aboutFor(settings.p).length;
   document.documentElement.style.setProperty('--top-h', document.querySelector('.topbar').offsetHeight + 'px');
 }
 
@@ -1210,6 +1112,7 @@ function renderHeader(c) {
 let viewPhase = null;
 
 function render() {
+  ensureRows();
   const c = context();
   if (!viewPhase) viewPhase = c.phase || 'pre';
   renderHeader(c);
@@ -1258,25 +1161,31 @@ document.getElementById('content').addEventListener('click', e => {
 
 /* Setup sheet */
 const dlg = document.getElementById('setup');
-const fS = document.getElementById('fSurgeon'), fA = document.getElementById('fArea'), fP = document.getElementById('fProc'), fSt = document.getElementById('fStudy'), fD = document.getElementById('fDate');
+const fS = document.getElementById('fSurgeon'), fA = document.getElementById('fArea'), fSt = document.getElementById('fStudy'), fD = document.getElementById('fDate');
 const opts = (list, none = 'Not sure') => `<option value="">${none}</option>` + list.map(([k, v]) => `<option value="${k}">${v.label || v.name}</option>`).join('');
 fS.innerHTML = opts(Object.entries(SURGEONS));
-fA.innerHTML = opts(Object.entries(AREAS));
 // Surgery and study lists follow the body area.
 function fillAreaLists() {
-  const p = fP.value, st = fSt.value;
-  fP.innerHTML = opts(procsFor(fA.value));
-  fP.value = procsFor(fA.value).some(([k]) => k === p) ? p : '';
+  const a = fA.value, p = fP.value, st = fSt.value;
+  const areas = areasFor(fS.value);
+  fA.innerHTML = opts(areas);
+  fA.value = areas.some(([k]) => k === a) ? a : '';
+  const procs = procsFor(fA.value, fS.value);
+  fP.setOptions(procs);
+  fP.value = procList(p).filter(k => procs.some(([x]) => x === k)).join(',');
   const studies = studiesFor(fA.value);
   fSt.innerHTML = opts(studies, studies.length ? 'None' : 'None available');
   fSt.value = studies.some(([k]) => k === st) ? st : '';
   fSt.disabled = !studies.length;
 }
+fS.addEventListener('input', fillAreaLists);
 fA.addEventListener('input', fillAreaLists);
-fP.addEventListener('input', () => { if (fP.value && !fA.value) { fA.value = PROCEDURES[fP.value].area; fillAreaLists(); } });
+// Picking a surgery with no body area set fills in its area (surgeries from other areas then drop out).
+const fP = procPicker(document.getElementById('procRow'), { onChange: () => { const ps = procList(fP.value); if (ps.length && !fA.value) { fA.value = PROCEDURES[ps[0]].area; fillAreaLists(); } } });
 
 function openSetup() {
-  fS.value = settings.s; fA.value = settings.a; fillAreaLists();
+  fP.close();
+  fS.value = settings.s; fillAreaLists(); fA.value = settings.a; fillAreaLists();
   fP.value = settings.p; fSt.value = settings.st; fD.value = settings.d;
   document.getElementById('sheetTitle').textContent = settings.setup ? 'Your Surgery' : 'Welcome';
   document.getElementById('cancelBtn').textContent = settings.setup ? 'Cancel' : 'Skip';
@@ -1299,43 +1208,19 @@ dlg.addEventListener('close', () => {
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close('cancel'); });
 document.getElementById('detailsBtn').addEventListener('click', openSetup);
 
-/* Full packet: an in-app page (#packet) with a Back button, also in the iPhone home-screen app. */
-const packetView = document.getElementById('packetView');
-let packetOpenedHere = false;
-function syncPacket() {
-  const show = location.hash === '#packet';
-  if (show) {
-    // Each page is a pre-made image (made with pdf2jpg.swift), so every page scrolls inside the app, including on iPhone.
-    const sg = context().surgeon, base = sg.packet.replace(/\.pdf$/, '/');
-    const el = document.getElementById('packetPages');
-    if (el.dataset.src !== base) {
-      el.dataset.src = base;
-      el.innerHTML = Array.from({ length: sg.packetPages }, (_, i) => `<img src="${base}${i + 1}.jpg" alt="Packet page ${i + 1} of ${sg.packetPages}" ${i > 1 ? 'loading="lazy"' : ''}>`).join('');
-    }
-    el.scrollTop = 0;
-  }
-  packetView.hidden = !show;
-  document.body.style.overflow = (show || location.hash === '#about') ? 'hidden' : '';
-}
-window.addEventListener('hashchange', syncPacket);
-document.addEventListener('click', e => {
-  if (!e.target.closest('[data-packet]')) return;
-  packetOpenedHere = true;
-  location.hash = 'packet';
-});
-
 /* About your surgery: an in-app page (#about) with a Back button. */
 const aboutView = document.getElementById('aboutView');
 let aboutOpenedHere = false;
 function syncAbout() {
-  const a = location.hash === '#about' && ABOUT[settings.p];
+  const list = location.hash === '#about' ? aboutFor(settings.p) : [];
+  const a = list.length > 0;
   if (a) {
     const body = document.getElementById('aboutBody');
     const key = settings.p + '|' + (settings.s || '');
-    if (body.dataset.key !== key) { body.dataset.key = key; body.innerHTML = renderAbout(a); }
+    if (body.dataset.key !== key) { body.dataset.key = key; body.innerHTML = renderAbout(list); }
   }
   aboutView.hidden = !a;
-  document.body.style.overflow = (a || location.hash === '#packet') ? 'hidden' : '';
+  document.body.style.overflow = a ? 'hidden' : '';
 }
 window.addEventListener('hashchange', syncAbout);
 document.getElementById('aboutBtn').addEventListener('click', () => { aboutOpenedHere = true; location.hash = 'about'; document.getElementById('aboutBody').scrollTop = 0; });
@@ -1343,11 +1228,6 @@ document.getElementById('aboutBack').addEventListener('click', () => {
   if (aboutOpenedHere) history.back();
   else history.replaceState(null, '', location.pathname + location.search), syncAbout();
   aboutOpenedHere = false;
-});
-document.getElementById('packetBack').addEventListener('click', () => {
-  if (packetOpenedHere) history.back();
-  else history.replaceState(null, '', location.pathname + location.search), syncPacket();
-  packetOpenedHere = false;
 });
 
 /* Links to other sites always open outside the app (new tab / Safari), so a
@@ -1420,7 +1300,6 @@ document.getElementById('copyLink').addEventListener('click', async e => {
 });
 
 render();
-syncPacket();
 syncAbout();
 syncAddressBar();
 // First visit on iPhone: show how to save as an app (once). Then keep asking for surgery details until filled in.
