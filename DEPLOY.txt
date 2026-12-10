@@ -2,7 +2,9 @@ Patient Surgery Guide: deploying to Netlify
 ===========================================
 
 What's in this folder
-  public/index.html            the whole site (content is in the CONTENT block at the top of the script)
+  public/index.html            the page layout and logic
+  public/data/                 instructions, generated from the Google Sheet by tools/build_data.py (see README.md)
+  public/catalog.js, resolve.js  surgeon/surgery lists and the rules that pick each patient's instructions
   public/logo.png, icons       NYU Langone Orthopedics logo and home-screen icons
   netlify/functions/ics.mjs    makes "Add to Apple Calendar" open the calendar instead of a file
   netlify.toml                 tells Netlify where the site and function are
@@ -19,13 +21,15 @@ Check the calendar function after publishing
   "Page not found" means it didn't deploy; Apple Calendar then falls back to a file download.
 
 Links / QR codes
-  https://YOUR-SITE.netlify.app/?s=lomas&p=dbr&d=2026-12-01
-    s = surgeon    lomas
-    p = procedure  scope (elbow arthroscopy), dbr (distal biceps), ucl, unt (ulnar nerve
-                   transposition), epi (epicondylectomy), open (other open elbow)
+  https://surgeryguide.netlify.app/?s=lomas&p=distal_biceps_repair&d=2026-12-01
+    s = surgeon_id     from the sheet's Surgeons tab (lomas, campbell, strickland_gomoll)
+    a = body_region    shoulder, hip, knee, elbow, ankle (filled in from the surgery if p is given)
+    p = procedure_id   from the sheet's Procedures tab; several surgeries done together are
+                       comma-separated (p=acl_reconstruction,meniscal_repair)
     d = surgery date, YYYY-MM-DD
   All are optional. Leave d off for a generic surgeon/procedure QR code.
-  The setup box on the site has a "For clinic staff" link builder.
+  Older codes (p=scope/dbr/ucl/unt) still work.
+  The QR Code Generator (/QR) builds these links.
 
 Testing
   Add &today=MM-DD-YYYY to pretend it's a different day (e.g. &today=12-05-2026 to see the recovery view).
