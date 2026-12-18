@@ -90,6 +90,15 @@
   .hero-next .k { font-size: 13px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
   .hero-next .t { font-weight: 600; }
   .hero-next .s { font-size: 15px; color: var(--label-2); }
+  .hero-next.tappable { cursor: pointer; }
+  .hero-next.overdue .k { color: var(--red); }
+  .hero-next.overdue .cal .m { background: var(--red-tint); color: var(--red); }
+  .hero-body { text-align: left; margin-top: 12px; color: var(--label); }
+  .hero-body ul { margin: 0; padding-left: 20px; }
+  .hero-min { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+    font: 600 15px var(--font); color: var(--accent); background: var(--accent-tint); padding: 6px 12px 6px 8px; border-radius: 999px; }
+  .hero-min .pm { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; line-height: 1; font-weight: 700; }
+  .hero-min .pm::before { content: "\2212"; }
   .hero-alert { display: inline-block; margin-top: 12px; background: var(--accent-tint); color: var(--accent); font-weight: 600; font-size: 15px; padding: 7px 14px; border-radius: 999px; }
 
   /* ---------- Segmented control ---------- */
@@ -174,6 +183,7 @@
   .step-right .badge { white-space: nowrap; }
   button.badge { border: 0; font-family: inherit; cursor: pointer; }
   /* Row states: due today (orange), overdue (red), done (green) */
+  .step:has(details.more) { cursor: pointer; }
   .step.today { background: #fff4e3; }
   .step.overdue { background: #fdeceb; }
   .step.done { background: #eaf6ec; }
@@ -1038,6 +1048,28 @@ function renderContacts(c) {
   return rows ? title('Contact us') + group(rows) : '';
 }
 
+// The step shown at the top: the first overdue one, else the next one.
+let heroOpen = null;
+function heroStep(c, items) {
+  if (!c.surgery) return null;
+  const done = store.get(CHECK_KEY, {}), t = today();
+  const over = items.find(it => !done['step:' + it.id] && diffDays(stepEnd(c, it), t) < 0);
+  if (over) return { it: over, overdue: true };
+  const nxt = nextStep(c, items);
+  return nxt && { it: nxt, overdue: false };
+}
+function toggleHero(id) { heroOpen = heroOpen === id ? null : id; renderHero(context()); }
+document.getElementById('hero').addEventListener('click', e => {
+  if (e.target.closest('[data-hero-min]')) return toggleHero(null);
+  if (e.target.closest('.hero-body')) return;
+  const r = e.target.closest('[data-hero]');
+  if (r) toggleHero(r.dataset.hero);
+});
+document.getElementById('hero').addEventListener('keydown', e => {
+  const r = e.target.closest('[data-hero]');
+  if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleHero(r.dataset.hero); }
+});
+
 function renderHero(c) {
   const el = document.getElementById('hero');
   if (!c.surgery) {
@@ -1047,11 +1079,18 @@ function renderHero(c) {
     return;
   }
   const d = c.days;
-  const nextRow = it => it ? `<div class="hero-next">
+  // Shows the first overdue step if there is one, otherwise the next step. Tapping it opens its details.
+  const nextRow = h => {
+    if (!h) return '';
+    const it = h.it, open = it.body && heroOpen === it.id;
+    const tap = it.body ? ` data-hero="${it.id}" role="button" tabindex="0" aria-expanded="${!!open}"` : '';
+    return `<div class="hero-next${h.overdue ? ' overdue' : ''}${it.body ? ' tappable' : ''}"${tap}>
       <div class="cal"><span class="m">${monAbbr(stepDate(c, it))}</span><span class="d">${stepDate(c, it).getDate()}</span></div>
-      <div><div class="k">Next step</div><div class="t">${it.title}</div><div class="s">${fmtShort(stepDate(c, it))}</div></div></div>` : '';
+      <div><div class="k">${h.overdue ? 'Overdue' : 'Next step'}</div><div class="t">${it.title}</div><div class="s">${fmtShort(stepDate(c, it))}</div></div></div>` +
+      (open ? `<div class="hero-body">${it.body}<button type="button" class="hero-min" data-hero-min><span class="pm"></span>Minimize</button></div>` : '');
+  };
   if (d >= 2) {
-    el.innerHTML = `<div class="hero-num">${d}</div><div class="hero-label">days until surgery</div><div class="hero-sub">${fmtLong(c.surgery)}</div>${nextRow(nextStep(c, preSteps(c)))}`;
+    el.innerHTML = `<div class="hero-num">${d}</div><div class="hero-label">days until surgery</div><div class="hero-sub">${fmtLong(c.surgery)}</div>${nextRow(heroStep(c, preSteps(c)))}`;
   } else if (d === 1) {
     el.innerHTML = `<div class="hero-kicker">${fmtLong(c.surgery)}</div><div class="hero-big">Surgery is tomorrow</div>${plan(c).fasting.length ? '<div class="hero-alert">Check the eating and drinking rules for tonight</div>' : ''}`;
   } else if (d === 0) {
@@ -1059,7 +1098,7 @@ function renderHero(c) {
   } else {
     const n = -d;
     const sub = n < 14 ? `Week ${Math.floor(n / 7) + 1} of recovery` : `${Math.floor(n / 7)} weeks since surgery`;
-    el.innerHTML = `<div class="hero-kicker">Days since surgery</div><div class="hero-num">${n}</div><div class="hero-label">${sub}</div>${nextRow(nextStep(c, postSteps(c)))}`;
+    el.innerHTML = `<div class="hero-kicker">Days since surgery</div><div class="hero-num">${n}</div><div class="hero-label">${sub}</div>${nextRow(heroStep(c, postSteps(c)))}`;
   }
 }
 
@@ -1195,7 +1234,15 @@ document.getElementById('content').addEventListener('click', e => {
   const ap = e.target.closest('[data-appt]');
   if (ap) return apptFlow(ap.dataset.appt);
   const b = e.target.closest('[data-cal-add],[data-cal-all]');
-  if (!b) return;
+  if (!b) {
+    // Tapping anywhere on a checklist item opens or closes its details (not its buttons or the text once open).
+    const step = e.target.closest('.step');
+    if (step && !e.target.closest('a, button, input, label, summary, .more-body') && !String(getSelection())) {
+      const d = step.querySelector('details.more');
+      if (d) d.open = !d.open;
+    }
+    return;
+  }
   const c = context();
   if (b.dataset.calAdd) return addFlow([b.dataset.calAdd]);
   const ids = (b.dataset.calAll === 'pre' ? preSteps(c) : postSteps(c)).filter(it => !it.noCal).map(it => it.id);
