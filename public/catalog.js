@@ -17,8 +17,11 @@ function shortSurgeonName(full) {
   return parts.length > 1 ? 'Drs. ' + parts.join(' and ') : 'Dr. ' + parts[0];
 }
 
+// Short names that need a first initial (Arjan, 2026-12-18: "Dr. A. Campbell" everywhere).
+const SHORT_NAMES = { campbell: 'Dr. A. Campbell' };
+
 const SURGEONS = Object.fromEntries(Object.entries(GD.surgeons).map(([id, s]) => [id, {
-  name: shortSurgeonName(s.display_name), fullName: s.display_name, phone: s.phone || '',
+  name: SHORT_NAMES[id] || shortSurgeonName(s.display_name), fullName: s.display_name, phone: s.phone || '',
 }]));
 
 const AREAS = Object.fromEntries(GD.regions.map(r => [r, { label: r[0].toUpperCase() + r.slice(1) }]));

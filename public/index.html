@@ -64,6 +64,27 @@
   .tr-date { font-size: 13px; color: var(--label-2); margin-top: 2px; }
 
   /* Full-width surgery details button */
+  /* Search instructions */
+  .search { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 0 10px; height: 42px; border-radius: 12px; background: var(--fill); color: var(--label-2); }
+  .search[hidden] { display: none; }
+  .search > svg { width: 18px; height: 18px; flex: none; }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; font: 17px var(--font); color: var(--label); outline: none; -webkit-appearance: none; appearance: none; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search input::placeholder { color: var(--label-2); }
+  #searchClear { flex: none; width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--label-3); color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+  #searchClear[hidden] { display: none; }
+  #searchClear svg { width: 12px; height: 12px; }
+  .search-res { margin-top: 8px; background: var(--card); border-radius: var(--radius); overflow: hidden; }
+  .search-res[hidden] { display: none; }
+  .sr-count { padding: 10px 16px 4px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .04em; }
+  .sr-item { display: block; width: 100%; border: 0; background: transparent; text-align: left; font: inherit; color: var(--label); padding: 10px 16px 12px; cursor: pointer; position: relative; }
+  .sr-item + .sr-item::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--sep); }
+  .sr-where { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+  .sr-text { font-size: 16px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sr-text mark { background: #ffe58a; color: inherit; border-radius: 3px; padding: 0 1px; }
+  .sr-none { padding: 14px 16px; color: var(--label-2); font-size: 15px; }
+  .sr-hit { animation: srHit 2.4s ease-out; border-radius: 6px; }
+  @keyframes srHit { 0%, 35% { background: #ffe58a; } 100% { background: transparent; } }
   .surgery-btn {
     width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 16px;
     background: var(--card); border: 0; border-radius: var(--radius); padding: 12px 16px; text-align: left; cursor: pointer; color: var(--label);
@@ -428,6 +449,12 @@
 </header>
 
 <div class="wrap">
+  <div class="search" id="searchBox" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" id="searchIn" placeholder="Search instructions" aria-label="Search instructions" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <button type="button" id="searchClear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+  </div>
+  <div class="search-res" id="searchRes" hidden></div>
   <button class="surgery-btn" id="detailsBtn" type="button" aria-label="Edit your surgery details">
     <span class="tile" style="background:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
     <span class="sb-main"><span class="sb-k">Your surgery</span><span class="sb-t" id="sbT" style="display:block"></span><span class="sb-s" id="sbS" style="display:block"></span></span>
@@ -698,7 +725,7 @@ function instr(r, { timing = false } = {}) {
   const when = timing && r.timing && !/^any time$/i.test(r.timing) ? `<span class="in-when">${esc(r.timing)}</span>` : '';
   const ifTag = r.ifLabel ? `<span class="in-if${r.conflict ? ' warn' : ''}">${esc(r.ifLabel)}</span>` : '';
   const text = r.important ? `<strong>${linkify(r.text)}</strong>` : linkify(r.text);
-  return `<li class="instr${r.important ? ' important' : ''}">${ifTag}${when}${text}</li>`;
+  return `<li class="instr${r.important ? ' important' : ''}" data-row="${esc(r.id)}">${ifTag}${when}${text}</li>`;
 }
 const instrList = (rows, opts) => '<ul class="instrs">' + rows.map(r => instr(r, opts)).join('') + '</ul>';
 
@@ -1043,7 +1070,7 @@ function renderPost(c) {
 function renderContacts(c) {
   if (!c.surgeon || !c.rows) return '';
   const P = plan(c);
-  const rows = P.contacts.length ? P.contacts.map(r => `<div class="row contact">${tile('phone', 'var(--green)')}<div class="row-main">${r.ifLabel ? `<span class="in-if">${esc(r.ifLabel)}</span>` : ''}<div class="row-sub">${linkify(r.text)}</div></div></div>`).join('')
+  const rows = P.contacts.length ? P.contacts.map(r => `<div class="row contact" data-row="${esc(r.id)}">${tile('phone', 'var(--green)')}<div class="row-main">${r.ifLabel ? `<span class="in-if">${esc(r.ifLabel)}</span>` : ''}<div class="row-sub">${linkify(r.text)}</div></div></div>`).join('')
     : c.surgeon.phone ? `<div class="row contact">${tile('phone', 'var(--green)')}<div class="row-main"><div class="row-title">${esc(c.surgeon.fullName)}</div><div class="row-sub">${linkify(c.surgeon.phone)}</div></div></div>` : '';
   return rows ? title('Contact us') + group(rows) : '';
 }
@@ -1206,7 +1233,118 @@ function render() {
   document.getElementById('content').innerHTML =
     viewPhase === 'pre' ? renderPre(c) : viewPhase === 'day' ? renderDay(c) : renderPost(c);
   document.getElementById('contacts').innerHTML = renderContacts(c);
+  syncSearch();
 }
+
+/* ============================================================
+   SEARCH INSTRUCTIONS
+   Searches only this patient's own instructions (their surgeon and surgeries).
+   Hidden until a surgeon and surgery are chosen. Patient words are mapped to
+   the packets' words with SEARCH_WORDS.
+   ============================================================ */
+const SEARCH_WORDS = [
+  ['advil', 'motrin', 'ibuprofen', 'aleve', 'naproxen', 'nsaid', 'anti-inflammator', 'diclofenac', 'meloxicam', 'celebrex'],
+  ['tylenol', 'acetaminophen'],
+  ['painkiller', 'pain pill', 'pain med', 'opioid', 'narcotic', 'oxycodone', 'percocet'],
+  ['shower', 'bath', 'bathe', 'wash', 'wet', 'swim', 'pool'],
+  ['eat', 'food', 'drink', 'water', 'fast', 'midnight', 'coffee', 'breakfast', 'hungry', 'thirsty'],
+  ['drive', 'driving'],
+  ['blood thinner', 'aspirin', 'anticoagul', 'eliquis', 'xarelto', 'clot'],
+  ['ice', 'icing', 'cold', 'game ready', 'cryo'],
+  ['brace', 'sling', 'immobiliz', 'splint'],
+  ['crutch', 'walker', 'walk', 'weight bearing', 'weightbearing', 'weight-bearing', 'stand'],
+  ['stitch', 'suture', 'staple', 'dressing', 'bandage', 'band-aid', 'incision', 'wound', 'scar', 'steri'],
+  ['fever', 'infection', 'redness', 'drainage', 'pus', 'temperature'],
+  ['smoke', 'smoking', 'cigarette', 'vape', 'nicotine', 'tobacco'],
+  ['pt', 'physical therapy', 'therapist', 'rehab', 'exercise'],
+  ['ozempic', 'wegovy', 'zepbound', 'mounjaro', 'rybelsus', 'glp', 'semaglutide', 'tirzepatide'],
+  ['swell', 'swollen', 'elevat'],
+  ['constipat', 'stool', 'laxative', 'miralax', 'bowel', 'poop'],
+  ['vitamin', 'supplement'],
+  ['sleep', 'bed', 'pillow'],
+  ['work', 'school', 'return', 'sport', 'gym', 'run'],
+  ['nausea', 'vomit', 'throw up', 'sick to'],
+  ['phone', 'call', 'contact', 'number'],
+  ['appointment', 'visit', 'follow-up', 'follow up', 'post-op visit'],
+];
+const searchBox = document.getElementById('searchBox'), searchIn = document.getElementById('searchIn');
+const searchRes = document.getElementById('searchRes'), searchClear = document.getElementById('searchClear');
+const TAB_NAMES = { pre: 'Before', day: 'Surgery Day', post: 'Recovery', contacts: 'Contact us' };
+// Words match at the start of a word, so "ice" finds "ice packs" but not "notice".
+const wordStart = a => new RegExp('\\b' + reEsc(a), 'i');
+const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Every word typed must match, either itself or a word it maps to.
+function searchTerms(q) {
+  const words = q.toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9-]+/).filter(w => w.length >= 2);
+  return words.map(w => {
+    const alts = new Set([w]);
+    for (const g of SEARCH_WORDS) if (g.some(m => m === w || (w.length >= 3 && m.startsWith(w)) || (m.length >= 3 && w.startsWith(m)))) g.forEach(m => alts.add(m));
+    return [...alts];
+  });
+}
+// Which tab each instruction shows on (in page order).
+function rowPlaces(c) {
+  const m = new Map();
+  const scan = (html, tab) => { for (const x of html.matchAll(/data-row="([^"]*)"/g)) if (!m.has(x[1])) m.set(x[1], tab); };
+  scan(renderPre(c), 'pre'); scan(renderDay(c), 'day'); scan(renderPost(c), 'post'); scan(renderContacts(c), 'contacts');
+  return m;
+}
+function runSearch() {
+  const q = searchIn.value.trim();
+  searchClear.hidden = !q;
+  const terms = searchTerms(q);
+  if (!terms.length) { searchRes.hidden = true; searchRes.innerHTML = ''; return; }
+  const c = context(), places = rowPlaces(c), order = ['pre', 'day', 'post', 'contacts'];
+  const hits = [];
+  (c.rows || []).forEach((r, i) => {
+    const place = places.get(esc(r.id));
+    if (!place) return;
+    const hay = [r.text, r.category, r.ifLabel, r.timing].filter(Boolean).join(' ').toLowerCase();
+    if (terms.every(alts => alts.some(a => wordStart(a).test(hay)))) hits.push({ r, place, i });
+  });
+  hits.sort((a, b) => order.indexOf(a.place) - order.indexOf(b.place) || (b.r.important ? 1 : 0) - (a.r.important ? 1 : 0) || a.i - b.i);
+  if (!hits.length) {
+    searchRes.innerHTML = `<div class="sr-none">No matches. Try other words, or call ${esc(surgeonName(c))}’s office.</div>`;
+  } else {
+    const all = [...new Set(terms.flat())].sort((a, b) => b.length - a.length).map(reEsc);
+    const re = new RegExp('\\b(' + all.join('|') + ')', 'gi');
+    const mark = t => esc(t).replace(re, '<mark>$1</mark>');
+    searchRes.innerHTML = `<div class="sr-count">${hits.length === 1 ? '1 match' : hits.length + ' matches'}</div>` + hits.slice(0, 40).map(({ r, place }) => {
+      const when = r.timing && !/^any time$/i.test(r.timing) ? ' · ' + esc(r.timing) : '';
+      return `<button type="button" class="sr-item" data-go="${esc(r.id)}" data-tab="${place}">
+        <div class="sr-where">${TAB_NAMES[place]}${place === 'contacts' ? '' : ' · ' + esc(r.category || '')}${when}</div>
+        <div class="sr-text">${mark(r.text)}</div></button>`;
+    }).join('');
+  }
+  searchRes.hidden = false;
+}
+function clearSearch() { searchIn.value = ''; runSearch(); }
+function syncSearch() {
+  const on = !!(settings.s && settings.p);
+  if (searchBox.hidden === on) searchBox.hidden = !on;
+  if (!on) { if (searchIn.value) clearSearch(); }
+  else if (searchIn.value) runSearch();
+}
+searchIn.addEventListener('input', runSearch);
+searchIn.addEventListener('keydown', e => { if (e.key === 'Enter') searchIn.blur(); if (e.key === 'Escape') { clearSearch(); searchIn.blur(); } });
+searchClear.addEventListener('click', () => { clearSearch(); searchIn.focus(); });
+// Tapping a result: go to its tab, open the step or section it's in, and scroll to it.
+searchRes.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const id = b.dataset.go, tab = b.dataset.tab;
+  searchIn.blur(); clearSearch();
+  if (tab !== 'contacts') viewPhase = tab;
+  render();
+  const root = document.getElementById(tab === 'contacts' ? 'contacts' : 'content');
+  const el = root.querySelector(`[data-row="${CSS.escape(id)}"]`);
+  if (!el) return;
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  const head = document.querySelector('.topbar').offsetHeight + document.querySelector('.seg-wrap').offsetHeight;
+  window.scrollTo({ top: Math.max(0, top - head - 24), behavior: 'smooth' });
+  el.classList.remove('sr-hit'); void el.offsetWidth; el.classList.add('sr-hit');
+});
 
 document.getElementById('phases').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
