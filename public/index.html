@@ -355,6 +355,47 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   /* Netlify adds a "Powered by Netlify" badge to every page on the free plan; keep it hidden */
   #nl-badge-frame { display: none !important; }
+
+  /* Holiday packet-request popup (/packetrequest) */
+  .pr-back { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45); display: flex;
+    align-items: center; justify-content: center; padding: 20px; animation: prFade .2s ease-out; }
+  .pr-card { width: min(100%, 380px); max-height: calc(100dvh - 40px); overflow: auto; background: var(--card);
+    border-radius: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.35); animation: prPop .28s cubic-bezier(.2,.9,.3,1.2); }
+  .pr-top { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; margin: 0; cursor: pointer;
+    padding: 14px 14px 14px 18px; background: var(--accent); color: #fff; font: 600 16px/1.25 var(--font); text-align: left; }
+  .pr-top span { flex: 1; }
+  .pr-top:focus { outline: none; }
+  .pr-x { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.22);
+    display: grid; place-items: center; font-size: 15px; line-height: 1; }
+  .pr-scene { position: relative; overflow: hidden; height: 140px;
+    background: radial-gradient(120% 90% at 50% 0%, #1f6b45 0%, #0f3d27 70%); }
+  .pr-scene svg.tree { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 122px; bottom: 6px; }
+  .pr-scene .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .pr-snowman { position: absolute; left: 16%; bottom: 6px; font-size: 34px; line-height: 1; }
+  .pr-flake { position: absolute; top: -10px; color: #fff; opacity: .85; animation: prSnow linear infinite; pointer-events: none; }
+  .pr-body { padding: 16px 16px 20px; text-align: center; }
+  .pr-body h2 { margin: 0 0 10px; font: 800 28px/1.1 var(--rounded); color: #c62828; letter-spacing: -.3px; }
+  .pr-body h2 em { font-style: normal; color: #1f6b45; }
+  .pr-body p { margin: 0 0 12px; font-size: 17px; line-height: 1.4; color: var(--label); }
+  .pr-mail { display: inline-block; margin: 2px 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--accent-tint);
+    color: var(--accent); font-weight: 700; font-size: 16px; text-decoration: none; word-break: break-all; }
+  .pr-note { position: relative; margin: 6px 0 22px; padding: 26px 10px 12px 42px; text-align: left;
+    transform: rotate(-1.5deg); border-radius: 4px; box-shadow: 0 6px 16px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.1);
+    background: linear-gradient(90deg, transparent 33px, #f19a9a 33px, #f19a9a 35px, transparent 35px),
+      repeating-linear-gradient(#fffdf2 0 31px, #b9d3ee 31px 32px) 0 26px / 100% 32px, #fffdf2;
+    font-family: Noteworthy, "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; color: #26324d; }
+  .pr-note::before { content: ''; position: absolute; left: 14px; right: 14px; top: -7px; height: 16px;
+    background: radial-gradient(circle at 8px 8px, #9aa0a6 0 4px, transparent 4.5px) 0 0 / 22px 16px repeat-x; }
+  .pr-note h3 { margin: 0; font: inherit; font-size: 22px; line-height: 32px; font-weight: 700; color: #c62828; }
+  .pr-note ul { list-style: none; margin: 0; padding: 0; }
+  .pr-note li { font-size: 19px; font-weight: 700; line-height: 32px; display: flex; gap: 8px; align-items: baseline; }
+  .pr-note li::before { content: '\2610'; font-family: var(--font); font-size: 18px; color: #1f6b45; }
+  .pr-ask { margin: 0 0 6px !important; }
+  .pr-thanks { margin: 16px 4px 0 !important; font-size: 13px !important; line-height: 1.4 !important; color: var(--label-2) !important; }
+  @keyframes prFade { from { opacity: 0; } }
+  @keyframes prPop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+  @keyframes prSnow { to { transform: translateY(160px) rotate(180deg); } }
+  @media (prefers-reduced-motion: reduce) { .pr-back, .pr-card, .pr-flake { animation: none; } }
 </style>
 </head>
 <body>
@@ -539,6 +580,8 @@ const store = {
 };
 
 const qs = new URLSearchParams(location.search);
+// /packetrequest (QR code) sends pr=1: always apply its demo details and show the holiday popup.
+const PACKET_REQ = qs.get('pr') === '1';
 let settings = store.get(KEY, { s: '', a: '', p: '', st: '', d: '', setup: false });
 // Details in the link are applied once per link. The saved home-screen app reopens with the
 // same link every time, so without this it would undo any edits the patient made since.
@@ -547,7 +590,7 @@ const APPLIED_KEY = 'periop.applied.v1';
 const linkSig = LINK_KEYS.filter(k => qs.has(k)).map(k => k + '=' + qs.get(k)).join('&');
 const hadLink = !!linkSig;
 let fromUrl = false;
-if (hadLink && linkSig !== store.get(APPLIED_KEY, '')) {
+if (hadLink && (PACKET_REQ || linkSig !== store.get(APPLIED_KEY, ''))) {
   for (const k of LINK_KEYS) if (qs.has(k)) settings[k] = qs.get(k);
   store.set(APPLIED_KEY, linkSig);
   fromUrl = true;
@@ -1299,11 +1342,63 @@ document.getElementById('copyLink').addEventListener('click', async e => {
   catch { prompt('Copy this link:', carryUrl()); }
 });
 
+/* Holiday packet-request popup, shown only when arriving from /packetrequest. */
+const PACKET_EMAIL = 'arjan.kahlon@nyulangone.org';
+function openPacketReq() {
+  const back = document.createElement('div');
+  back.className = 'pr-back';
+  const flakes = Array.from({ length: 22 }, (_, i) =>
+    `<span class="pr-flake" style="left:${(i * 4.6 + (i % 3) * 1.7) % 100}%;font-size:${8 + (i * 7) % 9}px;` +
+    `animation-duration:${4 + (i * 13) % 6}s;animation-delay:-${(i * 17) % 7}s">❄</span>`).join('');
+  back.innerHTML = `
+    <div class="pr-card" role="dialog" aria-modal="true" aria-labelledby="prTitle">
+      <button type="button" class="pr-top" id="prClose">
+        <span>Tap here to preview the patient‑facing site →</span><b class="pr-x" aria-hidden="true">✕</b>
+      </button>
+      <div class="pr-scene" aria-hidden="true">${flakes}
+        <svg class="tree" viewBox="0 0 120 150">
+          <rect x="53" y="124" width="14" height="18" rx="2" fill="#7a4a24"/>
+          <polygon points="60,22 18,82 102,82" fill="#2e9a5b"/>
+          <polygon points="60,44 10,108 110,108" fill="#27894f"/>
+          <polygon points="60,66 4,130 116,130" fill="#1f7a45"/>
+          <path d="M26 98 Q60 112 96 96 M18 122 Q60 136 104 120 M36 72 Q60 82 86 72" stroke="#f6d36b" stroke-width="2" fill="none"/>
+          <g fill="#e53935"><circle cx="44" cy="76" r="4"/><circle cx="80" cy="102" r="4"/><circle cx="34" cy="120" r="4.5"/><circle cx="92" cy="124" r="4"/></g>
+          <g fill="#f6d36b"><circle cx="70" cy="62" r="3.5"/><circle cx="52" cy="100" r="4"/><circle cx="64" cy="124" r="4"/></g>
+          <g fill="#64b5f6"><circle cx="76" cy="80" r="3.5"/><circle cx="40" cy="104" r="3.5"/></g>
+          <polygon points="60,4 64.7,16 77,16 67,24 71,36 60,29 49,36 53,24 43,16 55.3,16" fill="#ffd54f"/>
+        </svg>
+        <div class="ground"></div>
+        <span class="pr-snowman">⛄</span>
+      </div>
+      <div class="pr-body">
+        <h2 id="prTitle">Merry <em>Christmas!</em></h2>
+        <div class="pr-note">
+          <h3>My wishlist: 🎁</h3>
+          <ul><li>YOUR pre-op instruction packets</li><li>YOUR post-op instruction packets</li></ul>
+        </div>
+        <p class="pr-ask">Please ask your PA to send them to: 📬</p>
+        <a class="pr-mail" href="mailto:${PACKET_EMAIL}?subject=${encodeURIComponent('Surgery instruction packets')}">${PACKET_EMAIL}</a>
+        <p class="pr-thanks">Thank you to Drs. Lomas, Campbell, Strickland &amp; Gomoll for sending them so far! ❤️</p>
+      </div>
+    </div>`;
+  const close = () => { back.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  back.addEventListener('click', e => { if (e.target === back || e.target.closest('#prClose')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.style.overflow = 'hidden';
+  document.body.appendChild(back);
+  back.querySelector('#prClose').focus({ preventScroll: true });
+}
+
 render();
 syncAbout();
 syncAddressBar();
 // First visit on iPhone: show how to save as an app (once). Then keep asking for surgery details until filled in.
-if (SHOW_INSTALL) {
+if (PACKET_REQ) {
+  // Straight to the home screen after the popup (no install guide or setup sheet this time).
+  if (SHOW_INSTALL) showBanner(true);
+  openPacketReq();
+} else if (SHOW_INSTALL) {
   showBanner(true);
   if (DEMO || !store.get(INSTALL_KEY, null)) openInstall();
   else if (!settings.s || !settings.p || !settings.d) openSetup();
